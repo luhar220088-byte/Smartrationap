@@ -1,154 +1,37 @@
-app:
-  name: Smart Ration
-  tagline: "Your Ration, Your Rights"
-  version: "1.0.0"
-  platform: Android
-  languages:
-    - English
-    - Tamil
 
-  purpose:
-    target_users:
-      - Poor families in villages
-      - Poor families in towns
-      - Ration card holders
-      - Senior citizens
+name: Build Smart Ration Android App
 
-    problem: >
-      People face difficulties checking ration availability,
-      waiting in long queues, verifying correct quantities,
-      and reporting problems at ration shops.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
-    solution: >
-      A simple Android application that helps users check
-      ration details, book visit tokens, verify quantities,
-      check stock availability, and register complaints.
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
 
-  screens:
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    home:
-      title: Smart Ration
-      features:
-        - Welcome message
-        - Monthly ration summary
-        - Remaining ration quantity
-        - Quick navigation
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
-    my_ration:
-      title: My Ration
-      fields:
-        - Ration card number
-        - Cardholder name
-        - Family members
-        - Monthly entitlement
-        - Collected quantity
-        - Remaining quantity
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-    token_booking:
-      title: Book Your Token
-      inputs:
-        - Ration shop
-        - Preferred date
-        - Preferred time
-      outputs:
-        - Token number
-        - Booking status
+      - name: Build Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-    quantity_checker:
-      title: Quantity Checker
-      inputs:
-        - Commodity name
-        - Expected quantity
-        - Received quantity
-      outputs:
-        - Quantity difference
-        - Verification result
-
-    stock_status:
-      title: Ration Stock Status
-      features:
-        - Rice availability
-        - Sugar availability
-        - Dal availability
-        - Last updated date
-
-    complaints:
-      title: Register Complaint
-      inputs:
-        - Complaint category
-        - Problem description
-        - Ration shop details
-        - Contact number
-      outputs:
-        - Complaint reference number
-        - Submission status
-
-  features:
-    - name: Monthly Ration Details
-      description: Check monthly ration entitlement and balance.
-
-    - name: Token Booking
-      description: Reduce waiting time through visit scheduling.
-
-    - name: Quantity Verification
-      description: Compare expected and received ration quantities.
-
-    - name: Stock Availability
-      description: Check whether ration commodities are available.
-
-    - name: Complaint Registration
-      description: Report problems related to ration distribution.
-
-    - name: Tamil Voice Assistance
-      description: Help users understand the application in Tamil.
-
-    - name: Language Selection
-      description: Switch between Tamil and English.
-
-  sample_data:
-    user:
-      name: Demo User
-      ration_card_number: "XXXX-XXXX-1234"
-      family_members: 4
-
-    monthly_entitlement:
-      rice_kg: 20
-      sugar_kg: 1
-
-    stock:
-      rice: Available
-      sugar: Low Stock
-      dal: Not Available
-
-  technology:
-    android:
-      language: Kotlin
-      ui_framework: Jetpack Compose
-
-    backend:
-      - Firebase Authentication
-      - Cloud Firestore
-      - Firebase Cloud Functions
-
-    design:
-      tool: Figma
-
-  future_features:
-    - Offline access
-    - Voice-based navigation
-    - SMS notifications
-    - Government data integration
-    - Digital receipt generation
-    - Accessibility support
-
-  limitations:
-    - Sample ration information is not live government data.
-    - Token booking is simulated.
-    - Complaints are not officially submitted.
-    - Government integration requires authorization.
-
-  privacy:
-    - Protect personal information.
-    - Hide full ration card numbers.
-    - Use secure login.
-    - Avoid collecting unnecessary user data.
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smart-Ration-APK
+          path: app/build/outputs/apk/debug/*.apk
