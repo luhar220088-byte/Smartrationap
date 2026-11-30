@@ -1,34 +1,154 @@
-name: Build debug APK
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.9
-      - name: Build
-        run: |
-          unzip -q SmartRationAndroid_Project.zip -d proj
-          cd proj/SmartRationAndroid
-          cat >> app/build.gradle.kts <<'E'
-          android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-          }
-          E
-          gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SmartRation-debug-apk
-          path: proj/SmartRationAndroid/app/build/outputs/apk/debug/app-debug.apk
+app:
+  name: Smart Ration
+  tagline: "Your Ration, Your Rights"
+  version: "1.0.0"
+  platform: Android
+  languages:
+    - English
+    - Tamil
+
+  purpose:
+    target_users:
+      - Poor families in villages
+      - Poor families in towns
+      - Ration card holders
+      - Senior citizens
+
+    problem: >
+      People face difficulties checking ration availability,
+      waiting in long queues, verifying correct quantities,
+      and reporting problems at ration shops.
+
+    solution: >
+      A simple Android application that helps users check
+      ration details, book visit tokens, verify quantities,
+      check stock availability, and register complaints.
+
+  screens:
+
+    home:
+      title: Smart Ration
+      features:
+        - Welcome message
+        - Monthly ration summary
+        - Remaining ration quantity
+        - Quick navigation
+
+    my_ration:
+      title: My Ration
+      fields:
+        - Ration card number
+        - Cardholder name
+        - Family members
+        - Monthly entitlement
+        - Collected quantity
+        - Remaining quantity
+
+    token_booking:
+      title: Book Your Token
+      inputs:
+        - Ration shop
+        - Preferred date
+        - Preferred time
+      outputs:
+        - Token number
+        - Booking status
+
+    quantity_checker:
+      title: Quantity Checker
+      inputs:
+        - Commodity name
+        - Expected quantity
+        - Received quantity
+      outputs:
+        - Quantity difference
+        - Verification result
+
+    stock_status:
+      title: Ration Stock Status
+      features:
+        - Rice availability
+        - Sugar availability
+        - Dal availability
+        - Last updated date
+
+    complaints:
+      title: Register Complaint
+      inputs:
+        - Complaint category
+        - Problem description
+        - Ration shop details
+        - Contact number
+      outputs:
+        - Complaint reference number
+        - Submission status
+
+  features:
+    - name: Monthly Ration Details
+      description: Check monthly ration entitlement and balance.
+
+    - name: Token Booking
+      description: Reduce waiting time through visit scheduling.
+
+    - name: Quantity Verification
+      description: Compare expected and received ration quantities.
+
+    - name: Stock Availability
+      description: Check whether ration commodities are available.
+
+    - name: Complaint Registration
+      description: Report problems related to ration distribution.
+
+    - name: Tamil Voice Assistance
+      description: Help users understand the application in Tamil.
+
+    - name: Language Selection
+      description: Switch between Tamil and English.
+
+  sample_data:
+    user:
+      name: Demo User
+      ration_card_number: "XXXX-XXXX-1234"
+      family_members: 4
+
+    monthly_entitlement:
+      rice_kg: 20
+      sugar_kg: 1
+
+    stock:
+      rice: Available
+      sugar: Low Stock
+      dal: Not Available
+
+  technology:
+    android:
+      language: Kotlin
+      ui_framework: Jetpack Compose
+
+    backend:
+      - Firebase Authentication
+      - Cloud Firestore
+      - Firebase Cloud Functions
+
+    design:
+      tool: Figma
+
+  future_features:
+    - Offline access
+    - Voice-based navigation
+    - SMS notifications
+    - Government data integration
+    - Digital receipt generation
+    - Accessibility support
+
+  limitations:
+    - Sample ration information is not live government data.
+    - Token booking is simulated.
+    - Complaints are not officially submitted.
+    - Government integration requires authorization.
+
+  privacy:
+    - Protect personal information.
+    - Hide full ration card numbers.
+    - Use secure login.
+    - Avoid collecting unnecessary user data.
