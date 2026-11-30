@@ -1,0 +1,34 @@
+name: Build debug APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Build
+        run: |
+          unzip -q SmartRationAndroid_Project.zip -d proj
+          cd proj/SmartRationAndroid
+          cat >> app/build.gradle.kts <<'E'
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+          E
+          gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartRation-debug-apk
+          path: proj/SmartRationAndroid/app/build/outputs/apk/debug/app-debug.apk
